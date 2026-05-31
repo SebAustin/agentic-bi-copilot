@@ -1,0 +1,224 @@
+name: agentic_bi_sales
+description: "Semantic model for TPC-DS store sales analytics. Source: SNOWFLAKE_SAMPLE_DATA.TPCDS_SF10TCL."
+
+tables:
+  - name: store_sales
+    description: "Store sales fact table from TPC-DS."
+    base_table:
+      database: SNOWFLAKE_SAMPLE_DATA
+      schema: TPCDS_SF10TCL
+      table: STORE_SALES
+    dimensions:
+      - name: sold_date_sk
+        description: "FK to date dimension."
+        expr: SS_SOLD_DATE_SK
+        data_type: number
+      - name: store_sk
+        description: "FK to store dimension."
+        expr: SS_STORE_SK
+        data_type: number
+      - name: customer_sk
+        description: "FK to customer dimension."
+        expr: SS_CUSTOMER_SK
+        data_type: number
+      - name: item_sk
+        description: "FK to item dimension."
+        expr: SS_ITEM_SK
+        data_type: number
+      - name: ticket_number
+        description: "Sales transaction ticket identifier."
+        expr: SS_TICKET_NUMBER
+        data_type: number
+    measures:
+      - name: total_revenue
+        description: "Total net revenue. Excludes voided (SS_NET_PAID <= 0) and returns."
+        expr: SS_NET_PAID
+        data_type: number
+        default_aggregation: sum
+      - name: quantity_sold
+        description: "Total quantity of items sold."
+        expr: SS_QUANTITY
+        data_type: number
+        default_aggregation: sum
+      - name: transaction_count
+        description: "Count of distinct sales tickets."
+        expr: SS_TICKET_NUMBER
+        data_type: number
+        default_aggregation: count_distinct
+
+  - name: store_returns
+    description: "Store returns fact table from TPC-DS."
+    base_table:
+      database: SNOWFLAKE_SAMPLE_DATA
+      schema: TPCDS_SF10TCL
+      table: STORE_RETURNS
+    dimensions:
+      - name: returned_date_sk
+        expr: SR_RETURNED_DATE_SK
+        data_type: number
+      - name: store_sk
+        expr: SR_STORE_SK
+        data_type: number
+      - name: customer_sk
+        expr: SR_CUSTOMER_SK
+        data_type: number
+      - name: item_sk
+        expr: SR_ITEM_SK
+        data_type: number
+    measures:
+      - name: return_amount
+        description: "Total amount returned."
+        expr: SR_RETURN_AMT
+        data_type: number
+        default_aggregation: sum
+      - name: return_count
+        description: "Count of return transactions."
+        expr: SR_TICKET_NUMBER
+        data_type: number
+        default_aggregation: count_distinct
+
+  - name: date_dim
+    description: "Date dimension from TPC-DS."
+    base_table:
+      database: SNOWFLAKE_SAMPLE_DATA
+      schema: TPCDS_SF10TCL
+      table: DATE_DIM
+    primary_key:
+      columns:
+        - date_sk
+    dimensions:
+      - name: date_sk
+        expr: D_DATE_SK
+        data_type: number
+      - name: year
+        description: "Calendar year (2001-2003 in SF10)."
+        expr: D_YEAR
+        data_type: number
+      - name: quarter_name
+        description: "Quarter label e.g. 2003Q4."
+        expr: D_QUARTER_NAME
+        data_type: text
+      - name: month_seq
+        expr: D_MONTH_SEQ
+        data_type: number
+      - name: date
+        expr: D_DATE
+        data_type: date
+
+  - name: store
+    description: "Store dimension from TPC-DS."
+    base_table:
+      database: SNOWFLAKE_SAMPLE_DATA
+      schema: TPCDS_SF10TCL
+      table: STORE
+    primary_key:
+      columns:
+        - store_sk
+    dimensions:
+      - name: store_sk
+        expr: S_STORE_SK
+        data_type: number
+      - name: store_name
+        expr: S_STORE_NAME
+        data_type: text
+      - name: city
+        expr: S_CITY
+        data_type: text
+      - name: state
+        expr: S_STATE
+        data_type: text
+
+  - name: item
+    description: "Item dimension from TPC-DS."
+    base_table:
+      database: SNOWFLAKE_SAMPLE_DATA
+      schema: TPCDS_SF10TCL
+      table: ITEM
+    primary_key:
+      columns:
+        - item_sk
+    dimensions:
+      - name: item_sk
+        expr: I_ITEM_SK
+        data_type: number
+      - name: category
+        expr: I_CATEGORY
+        data_type: text
+      - name: brand
+        expr: I_BRAND
+        data_type: text
+
+  - name: customer
+    description: "Customer dimension from TPC-DS."
+    base_table:
+      database: SNOWFLAKE_SAMPLE_DATA
+      schema: TPCDS_SF10TCL
+      table: CUSTOMER
+    primary_key:
+      columns:
+        - customer_sk
+    dimensions:
+      - name: customer_sk
+        expr: C_CUSTOMER_SK
+        data_type: number
+      - name: first_name
+        expr: C_FIRST_NAME
+        data_type: text
+      - name: last_name
+        expr: C_LAST_NAME
+        data_type: text
+
+relationships:
+  - name: sales_to_date
+    left_table: store_sales
+    right_table: date_dim
+    relationship_columns:
+      - left_column: sold_date_sk
+        right_column: date_sk
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: sales_to_store
+    left_table: store_sales
+    right_table: store
+    relationship_columns:
+      - left_column: store_sk
+        right_column: store_sk
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: sales_to_item
+    left_table: store_sales
+    right_table: item
+    relationship_columns:
+      - left_column: item_sk
+        right_column: item_sk
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: sales_to_customer
+    left_table: store_sales
+    right_table: customer
+    relationship_columns:
+      - left_column: customer_sk
+        right_column: customer_sk
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: returns_to_date
+    left_table: store_returns
+    right_table: date_dim
+    relationship_columns:
+      - left_column: returned_date_sk
+        right_column: date_sk
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: returns_to_store
+    left_table: store_returns
+    right_table: store
+    relationship_columns:
+      - left_column: store_sk
+        right_column: store_sk
+    join_type: left_outer
+    relationship_type: many_to_one

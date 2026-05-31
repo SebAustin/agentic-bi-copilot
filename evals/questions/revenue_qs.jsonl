@@ -1,0 +1,20 @@
+{"id":"rev-001","question":"What was total revenue in Q4 2003?","expected_metric":"total_revenue","expected_sql_contains":["ss_net_paid","2003"]}
+{"id":"rev-002","question":"Which month had the highest sales revenue in 2002?","expected_metric":"total_revenue","expected_sql_contains":["ss_net_paid","2002"]}
+{"id":"rev-003","question":"What is the average order value across all stores?","expected_metric":"avg_order_value","expected_sql_contains":["ss_ticket_number"]}
+{"id":"rev-004","question":"Show me quarterly revenue trend for 2003","expected_metric":"total_revenue","expected_sql_contains":["d_quarter_name","2003"]}
+{"id":"rev-005","question":"Which product category generates the most revenue?","expected_metric":"total_revenue","expected_sql_contains":["i_category"]}
+{"id":"rev-006","question":"What was the year-over-year revenue change from 2002 to 2003?","expected_metric":"total_revenue","expected_sql_contains":["d_year"]}
+{"id":"rev-007","question":"What is the total revenue by store state in 2003?","expected_metric":"total_revenue","expected_sql_contains":["s_state"]}
+{"id":"rev-008","question":"Which brand had the highest revenue in Q1 2003?","expected_metric":"total_revenue","expected_sql_contains":["i_brand"]}
+{"id":"rev-009","question":"What was average order value by product category?","expected_metric":"avg_order_value","expected_sql_contains":["i_category"]}
+{"id":"rev-010","question":"Show revenue by store name for Q4 2003","expected_metric":"total_revenue","expected_sql_contains":["s_store_name"]}
+{"id":"rev-011","question":"What was total revenue in Q1 2002?","expected_metric":"total_revenue","expected_sql_contains":["ss_net_paid","2002"]}
+{"id":"rev-012","question":"Which quarter had the lowest revenue in 2003?","expected_metric":"total_revenue","expected_sql_contains":["d_quarter_name"]}
+{"id":"rev-013","question":"What is the revenue split between product categories in 2003?","expected_metric":"total_revenue","expected_sql_contains":["i_category","2003"]}
+{"id":"rev-014","question":"Show me the top 10 revenue days in 2003","expected_metric":"total_revenue","expected_sql_contains":["d_date"]}
+{"id":"rev-015","question":"What was the average daily revenue in Q3 2003?","expected_metric":"avg_order_value","expected_sql_contains":["d_date","2003"]}
+{"id":"rev-016","question":"Which city had the highest total revenue in 2003?","expected_metric":"total_revenue","expected_sql_contains":["s_city"]}
+{"id":"rev-017","question":"What was the revenue contribution of each brand in 2002?","expected_metric":"total_revenue","expected_sql_contains":["i_brand","2002"]}
+{"id":"rev-018","question":"Show me monthly revenue for the full year 2003","expected_metric":"total_revenue","expected_sql_contains":["d_month_seq","2003"]}
+{"id":"rev-019","question":"What was total revenue for the Home category in 2003?","expected_metric":"total_revenue","expected_sql_contains":["i_category"]}
+{"id":"rev-020","question":"Compare Q4 2002 vs Q4 2003 revenue","expected_metric":"total_revenue","expected_sql_contains":["d_quarter_name"]}

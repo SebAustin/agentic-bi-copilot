@@ -1,0 +1,17 @@
+version: 2
+
+metrics:
+  - name: total_revenue
+    description: "Total net revenue from completed store transactions."
+    calculation: "SUM(ss_net_paid) from fct_sales WHERE ss_net_paid > 0"
+    filters:
+      - "Excludes voided transactions (ss_net_paid <= 0)"
+      - "Excludes returns"
+    source_model: "fct_sales"
+
+  - name: avg_order_value
+    description: "Average revenue per distinct sales ticket."
+    calculation: "SUM(ss_net_paid) / COUNT(DISTINCT ss_ticket_number) from fct_sales"
+    filters:
+      - "Only completed transactions"
+    source_model: "fct_sales"

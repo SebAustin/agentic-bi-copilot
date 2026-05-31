@@ -1,0 +1,96 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  lint-type-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          version: "0.5.11"
+          python-version: "3.12.4"
+          enable-cache: true
+
+      - run: uv sync --all-extras --frozen
+
+      - name: Ruff
+        run: uv run ruff check . && uv run ruff format --check .
+
+      - name: Mypy strict
+        run: uv run mypy --strict src/
+
+      - name: Pytest
+        env:
+          SNOWFLAKE_ACCOUNT: test_account
+          SNOWFLAKE_USER: test_user
+          SNOWFLAKE_PASSWORD: test_password
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TABLEAU_SERVER_URL: https://test.online.tableau.com
+          TABLEAU_TOKEN_NAME: test_token
+          TABLEAU_TOKEN_SECRET: test_secret
+        run: |
+          uv run pytest -q \
+            --cov=src/agentic_bi \
+            --cov-fail-under=85 \
+            --cov-report=xml
+
+      - uses: codecov/codecov-action@v4
+        with:
+          files: coverage.xml
+          fail_ci_if_error: false
+
+  eval-smoke:
+    if: github.event_name == 'pull_request'
+    needs: lint-type-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          version: "0.5.11"
+          python-version: "3.12.4"
+          enable-cache: true
+      - run: uv sync --all-extras --frozen
+      - name: Eval smoke (5 questions)
+        env:
+          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+          SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TABLEAU_SERVER_URL: ${{ secrets.TABLEAU_SERVER_URL }}
+          TABLEAU_TOKEN_NAME: ${{ secrets.TABLEAU_TOKEN_NAME }}
+          TABLEAU_TOKEN_SECRET: ${{ secrets.TABLEAU_TOKEN_SECRET }}
+          EVAL_COST_CAP_USD: "1.00"
+          EVAL_SHA: ${{ github.sha }}
+        run: |
+          uv run python -m evals.run_eval --limit 5 --seed 42 \
+            --output-dir "evals/runs/pr-${EVAL_SHA}"
+      - id: summary
+        env:
+          EVAL_SHA: ${{ github.sha }}
+        run: |
+          echo "body<<EOF" >> $GITHUB_OUTPUT
+          cat "evals/runs/pr-${EVAL_SHA}/summary.json" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+      - uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: eval-smoke
+          message: |
+            ### Eval smoke (5 questions - TPC-DS)
+            ```json
+            ${{ steps.summary.outputs.body }}
+            ```

@@ -1,0 +1,64 @@
+version: 2
+
+metrics:
+  - name: total_revenue
+    description: "Total net revenue from completed store transactions."
+    calculation: "SUM(ss_net_paid) from fct_sales WHERE ss_net_paid > 0"
+    filters:
+      - "Excludes voided transactions (ss_net_paid <= 0)"
+      - "Excludes returns -- handled separately in fct_returns"
+    source_model: "fct_sales"
+
+  - name: avg_order_value
+    description: "Average revenue per distinct sales ticket."
+    calculation: "SUM(ss_net_paid) / COUNT(DISTINCT ss_ticket_number) from fct_sales"
+    filters:
+      - "Only completed transactions (ss_net_paid > 0)"
+    source_model: "fct_sales"
+
+  - name: customer_ltv
+    description: "Total lifetime revenue attributed to each customer across all time."
+    calculation: "SUM(ss_net_paid) GROUP BY c_customer_sk from fct_sales"
+    filters:
+      - "Only completed transactions (ss_net_paid > 0)"
+      - "Grouped at customer level, not order level"
+    source_model: "fct_sales"
+
+  - name: return_rate
+    description: "Ratio of returned items to sold items for the same store and time period."
+    calculation: "COUNT(sr_ticket_number) / COUNT(ss_ticket_number) joined on store and date"
+    filters:
+      - "Matched on store_sk and date dimension"
+      - "Returns from fct_returns, sales from fct_sales"
+    source_model: "fct_returns"
+
+  - name: store_performance
+    description: "Composite store score: total revenue, return rate, and average order value per store."
+    calculation: "total_revenue + return_rate + avg_order_value aggregated per s_store_sk"
+    filters:
+      - "Aggregated at store level"
+      - "Combines three sub-metrics for ranking"
+    source_model: "fct_sales"
+
+models:
+  - name: fct_sales
+    description: "Store sales fact table joined with customer, item, store, and date dimensions."
+    columns:
+      - name: ss_ticket_number
+        description: "Sales transaction ticket number"
+      - name: ss_net_paid
+        description: "Net amount paid for the transaction"
+      - name: customer_name
+        description: "Full name of the customer"
+
+  - name: fct_returns
+    description: "Store returns fact table joined with customer, item, store, and date dimensions."
+
+  - name: dim_customer
+    description: "Customer dimension with personal attributes."
+
+  - name: dim_product
+    description: "Product/item dimension with category and brand attributes."
+
+  - name: dim_store
+    description: "Store dimension with location attributes."

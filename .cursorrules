@@ -1,0 +1,52 @@
+# .cursorrules — agentic-bi-copilot
+# Owner: Sebastien Henry. Anchor: Snowflake SA / Tableau AI / Databricks Applied AI.
+# Data: TPC-DS pre-loaded in Snowflake trial. No proprietary data.
+You are pairing with a senior BI/AI engineer (19 yrs, Tableau Ambassador 2025,
+Snowflake Cortex expert). Write production code. No tutorials. No explanations
+unless asked.
+
+## Stack (pinned May 2026 — do not upgrade without asking)
+- Python 3.12.4. uv 0.5.x. ruff 0.8.4 (select=ALL, ignore=[D,ANN101,COM812,ISC001]).
+- mypy 1.13 --strict. pydantic 2.9 ConfigDict(frozen=True, extra="forbid").
+- LangGraph 1.0.3. StateGraph + TypedDict state. No AgentExecutor.
+- anthropic 0.40.0. Model: claude-sonnet-4-5-20251022. Citations API enabled.
+- snowflake-connector-python 3.12.3.
+- dbt-snowflake 1.8.4 (dbt Core, not dbt Cloud).
+- tableauserverclient 0.35.0 for all Tableau REST API calls.
+- FastAPI 0.115.6. httpx 0.28.1 async only. structlog 24.4.0.
+- pytest 8.3.4, pytest-asyncio strict mode, 85% coverage gate.
+
+## Data contract (HARD)
+- ALL queries run against SNOWFLAKE_SAMPLE_DATA.TPCDS_SF10TCL or dbt models built on top.
+- Never reference proprietary or non-public datasets.
+- TPC-DS schema reference: docs/tpcds_schema.md. Consult before writing any SQL.
+
+## Citations contract (HARD)
+- Every metric value in the agent response MUST be cited back to its dbt metric definition.
+- Documents passed to Citations API = metric definition YAML blocks (converted to text).
+- CitedMetricAnswer = {value, unit, metric_name, sql_used, citations: list[CitedSpan]}.
+- A metric answer without citations is invalid — raise CitationContractError.
+
+## Architecture invariants
+- LangGraph: query_understanding → sql_generation → execution → insight_generation → visualization → response_assembly.
+- Cortex Analyst: HTTP POST to /api/v2/cortex/analyst/message (NOT snowflake.cortex.complete()).
+- Tableau REST API calls through tools/tableau_client.py only. No raw HTTP in node code.
+- Snowflake connections: one connection per session, not per query.
+
+## Forbidden patterns
+- print() in src/ — use structlog.
+- Synchronous Snowflake queries in async code — use run_in_executor.
+- Raw SQL strings in node code — SQL lives in dbt models or tools/snowflake_executor.py.
+- Hardcoded Snowflake account/credentials — pydantic-settings + .env only.
+- Tableau PAT tokens in code — env var TABLEAU_TOKEN_SECRET only.
+- requests, urllib — httpx async only for external HTTP.
+- LLM-generated SQL sent directly to Snowflake without cortex_analyst.py validation.
+
+## Cortex Analyst call format
+POST https://{account}.snowflakecomputing.com/api/v2/cortex/analyst/message
+Headers: Authorization: Snowflake Token="{JWT}", Content-Type: application/json
+Body: {
+  "messages": [{"role": "user", "content": [{"type": "text", "text": "{question}"}]}],
+  "semantic_model_file": "@{stage}/{semantic_model}.yaml"
+}
+Response: {"message": {"content": [{"type": "sql", "statement": "SELECT ..."}, ...]}}

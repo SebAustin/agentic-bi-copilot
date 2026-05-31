@@ -1,0 +1,59 @@
+[project]
+name = "agentic-bi-copilot"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+dependencies = [
+  "langgraph==1.0.3",
+  "anthropic>=0.41.0",
+  "snowflake-connector-python==3.12.3",
+  "tableauserverclient==0.35.0",
+  "pydantic==2.9.2",
+  "pydantic-settings==2.6.1",
+  "fastapi==0.115.6",
+  "uvicorn[standard]==0.32.0",
+  "httpx==0.28.1",
+  "structlog==24.4.0",
+  "typer==0.15.1",
+  "pandas==2.2.3",
+  "pyyaml==6.0.2",
+  "pyopenssl>=24.0.0",
+  "tableauhyperapi>=0.0.25080",
+]
+
+[project.optional-dependencies]
+dev = [
+  "ruff==0.8.4",
+  "mypy==1.13.0",
+  "pytest==8.3.4",
+  "pytest-asyncio==0.24.0",
+  "pytest-cov==6.0.0",
+  "respx==0.21.1",
+  "pytest-mock==3.14.0",
+]
+
+[project.scripts]
+agentic-bi = "agentic_bi.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["D", "ANN101", "COM812", "ISC001"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "strict"
+addopts = "--cov=src/agentic_bi --cov-fail-under=85 -q"

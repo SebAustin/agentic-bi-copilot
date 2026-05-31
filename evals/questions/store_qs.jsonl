@@ -1,0 +1,15 @@
+{"id":"store-001","question":"What were the top 5 stores by revenue last quarter?","expected_metric":"store_performance","expected_sql_contains":["s_store_sk","ss_net_paid"]}
+{"id":"store-002","question":"Which store has the highest return rate?","expected_metric":"return_rate","expected_sql_contains":["sr_return_amt"]}
+{"id":"store-003","question":"Show store performance ranking for 2003","expected_metric":"store_performance","expected_sql_contains":["s_store_name"]}
+{"id":"store-004","question":"What is the average return rate across all stores?","expected_metric":"return_rate","expected_sql_contains":["sr_return_amt","ss_net_paid"]}
+{"id":"store-005","question":"Which state has the highest total store revenue?","expected_metric":"store_performance","expected_sql_contains":["s_state"]}
+{"id":"store-006","question":"Compare store revenue between Q3 and Q4 2003","expected_metric":"total_revenue","expected_sql_contains":["d_quarter_name","s_store_sk"]}
+{"id":"store-007","question":"Which stores had a return rate above 10% in 2003?","expected_metric":"return_rate","expected_sql_contains":["sr_return_amt"]}
+{"id":"store-008","question":"Show me bottom 5 performing stores in 2002","expected_metric":"store_performance","expected_sql_contains":["s_store_name","2002"]}
+{"id":"store-009","question":"What is the revenue per store in each state?","expected_metric":"total_revenue","expected_sql_contains":["s_state","s_store_name"]}
+{"id":"store-010","question":"Which stores improved revenue year-over-year from 2002 to 2003?","expected_metric":"total_revenue","expected_sql_contains":["d_year"]}
+{"id":"store-011","question":"What is the average order value by store?","expected_metric":"avg_order_value","expected_sql_contains":["s_store_sk","ss_ticket_number"]}
+{"id":"store-012","question":"Show store return rates by product category","expected_metric":"return_rate","expected_sql_contains":["i_category"]}
+{"id":"store-013","question":"Which city has the most stores?","expected_metric":"store_performance","expected_sql_contains":["s_city"]}
+{"id":"store-014","question":"What is the Q4 2003 revenue for stores in California?","expected_metric":"total_revenue","expected_sql_contains":["s_state"]}
+{"id":"store-015","question":"Show the store with the highest average transaction value in 2003","expected_metric":"avg_order_value","expected_sql_contains":["ss_ticket_number","2003"]}

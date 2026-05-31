@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: tpcds
+    database: SNOWFLAKE_SAMPLE_DATA
+    schema: TPCDS_SF10TCL
+    tables:
+      - name: store_sales
+      - name: store_returns
+      - name: customer
+      - name: item
+      - name: store
+      - name: date_dim

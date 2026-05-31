@@ -1,0 +1,15 @@
+{
+  "message": {
+    "content": [
+      {
+        "type": "sql",
+        "statement": "SELECT d_year, d_quarter_name, SUM(ss_net_paid) AS total_revenue FROM fct_sales GROUP BY d_year, d_quarter_name ORDER BY total_revenue DESC LIMIT 10"
+      },
+      {
+        "type": "text",
+        "text": "This query aggregates total revenue from the fct_sales mart grouped by year and quarter."
+      }
+    ]
+  },
+  "request_id": "test-request-123"
+}

@@ -1,0 +1,15 @@
+{"id":"cust-001","question":"Who are the top 10 customers by lifetime value?","expected_metric":"customer_ltv","expected_sql_contains":["c_customer_sk"]}
+{"id":"cust-002","question":"What is the average lifetime value across all customers?","expected_metric":"customer_ltv","expected_sql_contains":["ss_net_paid"]}
+{"id":"cust-003","question":"How many unique customers made purchases in 2003?","expected_metric":"customer_ltv","expected_sql_contains":["c_customer_sk","2003"]}
+{"id":"cust-004","question":"What is the revenue distribution among top 100 customers?","expected_metric":"customer_ltv","expected_sql_contains":["ss_net_paid"]}
+{"id":"cust-005","question":"Which customers spent more than $10000 total?","expected_metric":"customer_ltv","expected_sql_contains":["ss_net_paid"]}
+{"id":"cust-006","question":"What is the average number of transactions per customer?","expected_metric":"avg_order_value","expected_sql_contains":["ss_ticket_number"]}
+{"id":"cust-007","question":"Show customer purchase frequency in 2003","expected_metric":"customer_ltv","expected_sql_contains":["c_customer_sk","2003"]}
+{"id":"cust-008","question":"Which customers had the highest average order value?","expected_metric":"avg_order_value","expected_sql_contains":["ss_ticket_number","c_customer_sk"]}
+{"id":"cust-009","question":"How many customers purchased in both 2002 and 2003?","expected_metric":"customer_ltv","expected_sql_contains":["c_customer_sk"]}
+{"id":"cust-010","question":"What is the total revenue from top 10% of customers?","expected_metric":"customer_ltv","expected_sql_contains":["ss_net_paid"]}
+{"id":"cust-011","question":"Show me customers by birth decade and their average spend","expected_metric":"customer_ltv","expected_sql_contains":["c_birth_year"]}
+{"id":"cust-012","question":"Which customers made purchases in every quarter of 2003?","expected_metric":"customer_ltv","expected_sql_contains":["d_quarter_name"]}
+{"id":"cust-013","question":"What percentage of revenue comes from repeat customers?","expected_metric":"customer_ltv","expected_sql_contains":["c_customer_sk"]}
+{"id":"cust-014","question":"Show top customers by state in 2003","expected_metric":"customer_ltv","expected_sql_contains":["s_state"]}
+{"id":"cust-015","question":"What is the median customer lifetime value?","expected_metric":"customer_ltv","expected_sql_contains":["ss_net_paid"]}
