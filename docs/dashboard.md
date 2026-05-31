@@ -17,6 +17,11 @@ flowchart LR
     D --> REP[build report]
 ```
 
+![Consolidated dashboard — KPI scorecards + top-N chart](img/dashboard.png)
+
+*One workbook: avg-transactions and lowest-quarter / top-category render as KPI
+scorecards; top-15 customers by revenue render as a bar chart (NULLs dropped).*
+
 ## Enterprise rules enforced
 
 | Rule | Implementation |

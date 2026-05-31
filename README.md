@@ -150,6 +150,8 @@ enterprise efficiency + clarity ruleset:
 - A printed **build report** grades the result against the thresholds (worksheets
   per dashboard, marks per view) and emits the top optimisation opportunities.
 
+![Consolidated Tableau dashboard](docs/img/dashboard.png)
+
 See [docs/dashboard.md](docs/dashboard.md) for the full ruleset and known limits.
 
 ## Eval results
